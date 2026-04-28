@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc nghiệm lỗi Python (50 câu)</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#eef2f5;
+    display:flex;
+    justify-content:center;
+    padding:20px;
+}
+#box{
+    background:white;
+    max-width:720px;
+    width:100%;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,.1);
+}
+h2{margin:0;color:#2c3e50}
+#progress{color:#666;margin-bottom:10px}
+#q{
+    background:#f8f9fa;
+    padding:15px;
+    border-left:5px solid #3498db;
+    font-family:monospace;
+    white-space:pre-wrap;
+}
+.option{
+    width:100%;
+    margin-top:10px;
+    padding:12px;
+    border:2px solid #ddd;
+    border-radius:10px;
+    cursor:pointer;
+    background:white;
+}
+.option:hover{background:#e3f2fd}
+.correct{background:#d4edda;border-color:#28a745}
+.wrong{background:#f8d7da;border-color:#dc3545}
+#msg{margin-top:15px;font-weight:bold}
+#next{display:none;margin-top:15px;padding:10px 20px;border:none;border-radius:8px;background:#3498db;color:white;cursor:pointer}
+</style>
+</head>
+
+<body>
+<div id="box">
+<h2>Nhận diện lỗi Python</h2>
+<div id="progress"></div>
+<div id="q"></div>
+<div id="opts"></div>
+<div id="msg"></div>
+<button id="next">Câu tiếp →</button>
+</div>
+
+<script>
+const quiz = [
+{q:`print("Hello"`,a:"SyntaxError"},
+{q:`x = 5 / 0`,a:"ZeroDivisionError"},
+{q:`a = [1,2]\nprint(a[2])`,a:"IndexError"},
+{q:`if True:\nprint("Hi")`,a:"IndentationError"},
+{q:`print(x)`,a:"NameError"},
+{q:`print("Tuổi: " + 18)`,a:"TypeError"},
+{q:`int("12.5")`,a:"ValueError"},
+{q:`for i in range(3)\n    print(i)`,a:"SyntaxError"},
+{q:`lst = []\nlst[0] = 1`,a:"IndexError"},
+{q:`while True\n    print("loop")`,a:"SyntaxError"},
+{q:`print(len(10))`,a:"TypeError"},
+{q:`x = y + 1`,a:"NameError"},
+{q:`float("abc")`,a:"ValueError"},
+{q:`if 5 > 2:\nprint("OK")`,a:"IndentationError"},
+{q:`print(10 / 0.0)`,a:"ZeroDivisionError"},
+{q:`a = [1]\nprint(a[5])`,a:"IndexError"},
+{q:`def func()\n    pass`,a:"SyntaxError"},
+{q:`print("A" - "B")`,a:"TypeError"},
+{q:`int("mười")`,a:"ValueError"},
+{q:`print(b)`,a:"NameError"},
+
+{q:`x = 10 / (2-2)`,a:"ZeroDivisionError"},
+{q:`a = [1,2,3]\nprint(a[-5])`,a:"IndexError"},
+{q:`if True:\n  print("A")\n print("B")`,a:"IndentationError"},
+{q:`print("Hello" + 5)`,a:"TypeError"},
+{q:`for i in range(5) print(i)`,a:"SyntaxError"},
+{q:`int(None)`,a:"TypeError"},
+{q:`float("")`,a:"ValueError"},
+{q:`print(x + 1)`,a:"NameError"},
+{q:`a = [1,2]\nprint(a[3])`,a:"IndexError"},
+{q:`while True print("Hi")`,a:"SyntaxError"},
+
+{q:`print(5 / 0)`,a:"ZeroDivisionError"},
+{q:`x = "abc"\nx[0] = "A"`,a:"TypeError"},
+{q:`if 3 > 1:\nprint("Yes")`,a:"IndentationError"},
+{q:`print("abc" / 2)`,a:"TypeError"},
+{q:`a = [1]\nprint(a[1])`,a:"IndexError"},
+{q:`def f(x)\n return x`,a:"SyntaxError"},
+{q:`int(" ")`,a:"ValueError"},
+{q:`print(z)`,a:"NameError"},
+{q:`for i in range(3)\nprint(i)`,a:"IndentationError"},
+{q:`10 / 0`,a:"ZeroDivisionError"}
+];
+
+const errors = [
+"SyntaxError",
+"IndentationError",
+"NameError",
+"TypeError",
+"ValueError",
+"IndexError",
+"ZeroDivisionError"
+];
+
+let i=0,score=0,lock=false;
+const q=document.getElementById("q");
+const opts=document.getElementById("opts");
+const msg=document.getElementById("msg");
+const next=document.getElementById("next");
+const progress=document.getElementById("progress");
+
+function load(){
+lock=false;
+msg.textContent="";
+next.style.display="none";
+progress.textContent=`Câu ${i+1}/50`;
+q.textContent=quiz[i].q;
+opts.innerHTML="";
+let ans=[quiz[i].a];
+while(ans.length<4){
+let r=errors[Math.floor(Math.random()*errors.length)];
+if(!ans.includes(r)) ans.push(r);
+}
+ans.sort(()=>Math.random()-0.5);
+ans.forEach(o=>{
+let b=document.createElement("button");
+b.className="option";
+b.textContent=o;
+b.onclick=()=>check(b,o);
+opts.appendChild(b);
+});
+}
+
+function check(btn,val){
+if(lock) return;
+lock=true;
+if(val===quiz[i].a){
+btn.classList.add("correct");
+msg.textContent="Đúng rồi ✅";
+score++;
+}else{
+btn.classList.add("wrong");
+msg.textContent="Sai ❌ Đáp án: "+quiz[i].a;
+[...opts.children].forEach(b=>{
+if(b.textContent===quiz[i].a) b.classList.add("correct");
+});
+}
+next.style.display="block";
+}
+
+next.onclick=()=>{
+i++;
+if(i<quiz.length) load();
+else document.getElementById("box").innerHTML=
+`<h2>Hoàn thành 🎉</h2>
+<p>Điểm: <b>${score}/50</b></p>
+<button onclick="location.reload()">Làm lại</button>`;
+};
+
+load();
+</script>
+</body>
+</html>
